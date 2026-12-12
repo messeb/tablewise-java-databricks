@@ -1,0 +1,39 @@
+# Normalize line endings
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Source files
+*.java text diff=java
+*.py text diff=python
+*.sql text
+*.ts text
+*.yml text
+*.yaml text
+*.md text diff=markdown
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.gz binary
+*.pdf binary
+
+# Linguist
+docs/** linguist-documentation
+cloudflare/worker-configuration.d.ts linguist-generated
+
+# Not part of `git archive` downloads
+.github/ export-ignore
+app/src/test/ export-ignore
+databricks/tests/ export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

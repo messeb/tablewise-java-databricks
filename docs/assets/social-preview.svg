@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1f24"/><stop offset="1" stop-color="#2a1d1a"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity=".06"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#f4a492"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#dots)"/>
+  <rect x="0" y="0" width="12" height="640" fill="#d5462b"/>
+
+  <!-- wordmark -->
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <g transform="translate(84 118)">
+      <!-- table icon: round table with four seats -->
+      <circle cx="34" cy="34" r="20" fill="#d5462b"/>
+      <circle cx="34" cy="2" r="7" fill="#f4a492"/><circle cx="34" cy="66" r="7" fill="#f4a492"/>
+      <circle cx="2" cy="34" r="7" fill="#f4a492"/><circle cx="66" cy="34" r="7" fill="#f4a492"/>
+    </g>
+    <text x="178" y="172" font-size="76" font-weight="700" fill="#ffffff" letter-spacing="1">Table<tspan fill="#ff6a4d">wise</tspan></text>
+    <text x="86" y="250" font-size="34" fill="#e9e4dc" font-weight="500">A restaurant reservation system</text>
+    <text x="86" y="294" font-size="34" fill="#e9e4dc" font-weight="500">whose brain runs on <tspan fill="#ff6a4d" font-weight="700">Databricks</tspan>.</text>
+    <text x="86" y="346" font-size="20" fill="#a8adb4">Java 25 · Spring Boot · Databricks SDK for Java · Asset Bundles</text>
+
+    <!-- capability chips -->
+    <g font-size="19" font-weight="600" fill="#ffffff">
+      <g transform="translate(86 398)">
+        <rect width="196" height="42" rx="21" fill="#3a2420" stroke="#d5462b"/><text x="98" y="27" text-anchor="middle">LLM serving</text>
+        <rect x="210" width="196" height="42" rx="21" fill="#3a2420" stroke="#d5462b"/><text x="308" y="27" text-anchor="middle">Vector Search</text>
+        <rect x="420" width="196" height="42" rx="21" fill="#3a2420" stroke="#d5462b"/><text x="518" y="27" text-anchor="middle">MLflow model</text>
+      </g>
+      <g transform="translate(86 454)">
+        <rect width="196" height="42" rx="21" fill="#2a2f36" stroke="#5b636d"/><text x="98" y="27" text-anchor="middle">SQL Warehouse</text>
+        <rect x="210" width="196" height="42" rx="21" fill="#2a2f36" stroke="#5b636d"/><text x="308" y="27" text-anchor="middle">Genie</text>
+        <rect x="420" width="196" height="42" rx="21" fill="#2a2f36" stroke="#5b636d"/><text x="518" y="27" text-anchor="middle">Lakeflow + Jobs</text>
+      </g>
+      <g transform="translate(86 510)">
+        <rect width="196" height="42" rx="21" fill="#2a2f36" stroke="#5b636d"/><text x="98" y="27" text-anchor="middle">UC Volumes</text>
+        <rect x="210" width="196" height="42" rx="21" fill="#2a2f36" stroke="#5b636d"/><text x="308" y="27" text-anchor="middle">AI functions</text>
+        <rect x="420" width="196" height="42" rx="21" fill="#1f3a2b" stroke="#2f7d4f"/><text x="518" y="27" text-anchor="middle">Local fallback</text>
+      </g>
+    </g>
+
+    <!-- architecture sketch -->
+    <g transform="translate(820 120)">
+      <rect width="372" height="128" rx="16" fill="#23282e" stroke="#5b636d"/>
+      <text x="24" y="40" font-size="16" fill="#a8adb4" letter-spacing="2">SPRING BOOT SERVICE</text>
+      <text x="24" y="78" font-size="28" font-weight="700" fill="#ffffff">Java + Databricks SDK</text>
+      <text x="24" y="108" font-size="17" fill="#c9cdd2">bookings · concierge · insights</text>
+
+      <path d="M120 140 L120 214" stroke="#f4a492" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+      <path d="M252 214 L252 140" stroke="#f4a492" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+      <text x="132" y="184" font-size="15" fill="#f4a492">events</text>
+      <text x="264" y="184" font-size="15" fill="#f4a492">SDK calls</text>
+
+      <rect y="224" width="372" height="176" rx="16" fill="#3a2420" stroke="#d5462b" stroke-width="2"/>
+      <text x="24" y="264" font-size="16" fill="#f4a492" letter-spacing="2">DATABRICKS WORKSPACE</text>
+      <text x="24" y="302" font-size="20" fill="#ffffff">landing volume → bronze</text>
+      <text x="24" y="332" font-size="20" fill="#ffffff">→ silver → gold</text>
+      <text x="24" y="368" font-size="20" fill="#ffffff">models · index · forecast</text>
+    </g>
+    <text x="1192" y="590" font-size="18" fill="#7d838b" text-anchor="end">runs offline too: every capability has a local fallback</text>
+  </g>
+</svg>

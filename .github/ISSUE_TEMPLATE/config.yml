@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or Discussion
+    url: https://github.com/messeb/tablewise-java-databricks/discussions
+    about: Use Discussions for questions and ideas
+  - name: Security Vulnerability
+    url: https://github.com/messeb/tablewise-java-databricks/security/advisories/new
+    about: Report security issues privately

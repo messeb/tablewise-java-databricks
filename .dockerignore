@@ -1,0 +1,7 @@
+**/target
+**/data
+**/node_modules
+cloudflare
+databricks
+docs
+.git

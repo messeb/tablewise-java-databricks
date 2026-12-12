@@ -1,0 +1,6 @@
+# Offline tests of the job scripts (pytest databricks/tests). On Databricks the serverless
+# environment provides these; see the environment dependencies in resources/jobs.yml.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+pytest==9.2.0

@@ -1,0 +1,44 @@
+{
+  // Cloudflare Worker in front of the Tablewise Java service, which runs as a Cloudflare Container.
+  //   npm install && npx wrangler deploy
+  // Secrets (never put them in this file):
+  //   npx wrangler secret put DATABRICKS_CLIENT_ID      # service principal (OAuth M2M)
+  //   npx wrangler secret put DATABRICKS_CLIENT_SECRET
+  //   npx wrangler secret put DEMO_PASSWORD             # optional basic auth in front of the demo
+  //   npx wrangler secret put TABLEWISE_DB_PASSWORD     # optional, with TABLEWISE_DB_URL (Postgres / Lakebase)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tablewise",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "TablewiseContainer",
+      // The Dockerfile at the repository root builds the Spring Boot service.
+      "image": "../Dockerfile",
+      "image_build_context": "..",
+      // The JVM needs more than the 256 MiB of "lite".
+      "instance_type": "standard-1",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "TABLEWISE", "class_name": "TablewiseContainer" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TablewiseContainer"] }],
+  "vars": {
+    // auto = Databricks when DATABRICKS_HOST is set, local fallbacks otherwise.
+    "TABLEWISE_MODE": "auto",
+    "DATABRICKS_HOST": "",
+    "TABLEWISE_CATALOG": "main",
+    "TABLEWISE_SCHEMA": "tablewise",
+    "TABLEWISE_VOLUME": "landing",
+    "TABLEWISE_WAREHOUSE_ID": "",
+    "TABLEWISE_LLM_ENDPOINT": "databricks-meta-llama-3-3-70b-instruct",
+    "TABLEWISE_NOSHOW_ENDPOINT": "tablewise-noshow",
+    "TABLEWISE_GENIE_SPACE_ID": "",
+    "TABLEWISE_DB_URL": "",
+    "TABLEWISE_DB_USER": "",
+    "TABLEWISE_PUBLISH_ON_STARTUP": "true"
+  }
+}

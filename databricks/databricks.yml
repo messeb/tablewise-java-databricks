@@ -1,0 +1,52 @@
+# Tablewise data product: everything that runs inside Databricks.
+# The Java service (../app) talks to these resources through the Databricks Java SDK.
+#
+#   databricks bundle validate
+#   databricks bundle deploy -t dev
+#   databricks bundle run tablewise_setup -t dev      # seed history, pipeline, forecast, model, endpoint
+#   ./scripts/print-app-env.sh dev                    # env vars for the Java service
+bundle:
+  name: tablewise
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the tablewise schema
+    default: main
+  schema:
+    description: Schema for all tables, the landing volume and the model
+    default: tablewise
+  llm_endpoint:
+    description: Foundation Model API endpoint used by the Java service
+    default: databricks-meta-llama-3-3-70b-instruct
+  embedding_endpoint:
+    description: Embedding model endpoint for the vector index (managed embeddings)
+    default: databricks-gte-large-en
+  noshow_endpoint:
+    description: Name of the model serving endpoint for the no-show model
+    default: tablewise-noshow
+  app_service_principal:
+    description: Application ID of the service principal the Java service uses (prod target)
+    default: ""
+  serverless_environment_version:
+    description: Serverless environment version for the Python tasks
+    default: "3"
+
+targets:
+  dev:
+    # Resources get a "[dev <user>]" / "dev_<user>_" prefix and schedules are paused.
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: tablewise
+    permissions:
+      # The Java service may run jobs and query the serving endpoint, nothing more.
+      - service_principal_name: ${var.app_service_principal}
+        level: CAN_RUN

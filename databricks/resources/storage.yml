@@ -1,0 +1,37 @@
+# Unity Catalog objects: schema, landing volume, registered model, SQL warehouse, vector search endpoint.
+resources:
+  schemas:
+    tablewise:
+      name: ${var.schema}
+      catalog_name: ${var.catalog}
+      comment: Tablewise reservation data product (bronze/silver/gold, forecast, review insights, knowledge base)
+
+  volumes:
+    landing:
+      name: landing
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.tablewise.name}
+      volume_type: MANAGED
+      comment: NDJSON files written by the Java service (Files API) and the seed job; read by Auto Loader
+
+  registered_models:
+    noshow_model:
+      name: noshow_model
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.tablewise.name}
+      comment: Probability that a booking ends as a no-show. Versions are registered by tablewise_train_noshow.
+
+  sql_warehouses:
+    tablewise_warehouse:
+      name: tablewise-warehouse
+      cluster_size: 2X-Small
+      warehouse_type: PRO
+      enable_serverless_compute: true
+      auto_stop_mins: 5
+      max_num_clusters: 1
+      min_num_clusters: 1
+
+  vector_search_endpoints:
+    tablewise_vs:
+      name: tablewise-vs
+      endpoint_type: STANDARD

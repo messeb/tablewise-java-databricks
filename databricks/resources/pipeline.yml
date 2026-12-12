@@ -1,0 +1,21 @@
+# Lakeflow Declarative Pipeline: landing volume -> bronze -> silver -> gold.
+resources:
+  pipelines:
+    tablewise_pipeline:
+      name: tablewise_pipeline
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.tablewise.name}
+      serverless: true
+      channel: CURRENT
+      continuous: false
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${resources.schemas.tablewise.name}/${resources.volumes.landing.name}
+      libraries:
+        - file:
+            path: ../src/pipeline/01_bronze.sql
+        - file:
+            path: ../src/pipeline/02_silver.sql
+        - file:
+            path: ../src/pipeline/03_gold.sql
+      tags:
+        project: tablewise

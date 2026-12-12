@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1f24"/><stop offset="1" stop-color="#2a1d1a"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#dots)"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <g transform="translate(80 92)">
+      <circle cx="34" cy="34" r="20" fill="#d5462b"/>
+      <circle cx="34" cy="2" r="7" fill="#f4a492"/><circle cx="34" cy="66" r="7" fill="#f4a492"/>
+      <circle cx="2" cy="34" r="7" fill="#f4a492"/><circle cx="66" cy="34" r="7" fill="#f4a492"/>
+    </g>
+    <text x="174" y="148" font-size="72" font-weight="700" fill="#ffffff" letter-spacing="1">Table<tspan fill="#ff6a4d">wise</tspan></text>
+    <text x="82" y="218" font-size="28" fill="#e9e4dc">Reservations in a Java service · intelligence on <tspan fill="#ff6a4d" font-weight="700">Databricks</tspan></text>
+    <text x="82" y="262" font-size="19" fill="#a8adb4">LLM · Vector Search · Model Serving · SQL · Genie · Lakeflow · Jobs · Volumes · local fallback for all of it</text>
+    <g transform="translate(1000 70)" font-size="15" fill="#f4a492">
+      <rect width="200" height="56" rx="12" fill="#23282e" stroke="#5b636d"/>
+      <text x="100" y="34" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="600">Java service</text>
+      <path d="M100 62 L100 98" stroke="#f4a492" stroke-width="3"/>
+      <path d="M93 90 L100 102 L107 90 z" fill="#f4a492"/>
+      <rect y="106" width="200" height="56" rx="12" fill="#3a2420" stroke="#d5462b" stroke-width="2"/>
+      <text x="100" y="140" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="600">Databricks</text>
+    </g>
+  </g>
+</svg>

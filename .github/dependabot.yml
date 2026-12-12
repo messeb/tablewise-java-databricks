@@ -1,0 +1,39 @@
+# One pull request for ALL dependency updates across every ecosystem
+# (Maven, npm, pip, Docker, GitHub Actions; minor, patch and major together).
+# Every entry joins the same multi-ecosystem group with a wildcard pattern,
+# so no dependency can fall back to its own PR.
+version: 2
+
+multi-ecosystem-groups:
+  all-dependencies:
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "automated"
+
+updates:
+  - package-ecosystem: "maven"
+    directory: "/app"
+    patterns: ["*"]
+    multi-ecosystem-group: "all-dependencies"
+
+  - package-ecosystem: "npm"
+    directory: "/cloudflare"
+    patterns: ["*"]
+    multi-ecosystem-group: "all-dependencies"
+
+  - package-ecosystem: "pip"
+    directory: "/databricks"
+    patterns: ["*"]
+    multi-ecosystem-group: "all-dependencies"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "all-dependencies"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "all-dependencies"

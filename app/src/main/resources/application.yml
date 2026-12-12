@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: tablewise
+  datasource:
+    # Local default: H2 file database. For Postgres / Databricks Lakebase set SPRING_DATASOURCE_URL,
+    # SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD.
+    url: ${TABLEWISE_DB_URL:jdbc:h2:file:./data/tablewise;AUTO_SERVER=TRUE}
+    username: ${TABLEWISE_DB_USER:sa}
+    password: ${TABLEWISE_DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+tablewise:
+  # local | databricks | auto (auto = Databricks when DATABRICKS_HOST or a profile is set)
+  mode: ${TABLEWISE_MODE:auto}
+  fallback-on-error: ${TABLEWISE_FALLBACK_ON_ERROR:true}
+  timezone: ${TABLEWISE_TIMEZONE:Europe/Berlin}
+  # Per-feature override, for example:
+  # capabilities:
+  #   data-questions: local
+  databricks:
+    host: ${DATABRICKS_HOST:}
+    catalog: ${TABLEWISE_CATALOG:main}
+    schema: ${TABLEWISE_SCHEMA:tablewise}
+    volume: ${TABLEWISE_VOLUME:landing}
+    warehouse-id: ${TABLEWISE_WAREHOUSE_ID:}
+    llm-endpoint: ${TABLEWISE_LLM_ENDPOINT:databricks-meta-llama-3-3-70b-instruct}
+    noshow-endpoint: ${TABLEWISE_NOSHOW_ENDPOINT:tablewise-noshow}
+    vector-index: ${TABLEWISE_VECTOR_INDEX:}
+    genie-space-id: ${TABLEWISE_GENIE_SPACE_ID:}
+    statement-timeout: 40s
+  booking:
+    risk-threshold: 0.35
+    seating-minutes: 120
+  events:
+    publish-enabled: true
+    flush-interval: ${TABLEWISE_FLUSH_INTERVAL:30s}
+    publish-reference-data-on-startup: ${TABLEWISE_PUBLISH_ON_STARTUP:false}
+  local:
+    volume-dir: ${TABLEWISE_LOCAL_VOLUME:./data/volume}
+    seed-on-startup: ${TABLEWISE_SEED:true}
+    seed-history-days: 120

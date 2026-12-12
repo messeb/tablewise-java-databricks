@@ -1,0 +1,157 @@
+# Jobs the Java service finds by the tag "tablewise_job" and starts with jobs().runNow().
+resources:
+  jobs:
+    tablewise_setup:
+      name: tablewise_setup
+      description: One-off setup. Seeds synthetic history into the landing volume, runs the pipeline with a full refresh, computes the forecast and review insights, trains the no-show model and deploys its serving endpoint.
+      tags:
+        tablewise_job: setup
+        project: tablewise
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${resources.schemas.tablewise.name}
+        - name: history_days
+          default: "120"
+      environments: &python_env
+        - environment_key: python
+          spec:
+            environment_version: ${var.serverless_environment_version}
+            dependencies:
+              - mlflow>=3.18
+              - scikit-learn>=1.10
+              - pandas>=3.1
+              - databricks-sdk>=0.175
+      tasks:
+        - task_key: seed_history
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/seed_history.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
+                         "--volume", "${resources.volumes.landing.name}", "--history-days", "{{job.parameters.history_days}}"]
+        - task_key: pipeline
+          depends_on: [{task_key: seed_history}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.tablewise_pipeline.id}
+            full_refresh: true
+        - task_key: demand_forecast
+          depends_on: [{task_key: pipeline}]
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/demand_forecast.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: review_insights
+          depends_on: [{task_key: pipeline}]
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.tablewise_warehouse.id}
+            file:
+              path: ../src/review_insights.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+        - task_key: train_noshow
+          depends_on: [{task_key: pipeline}]
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/train_noshow_model.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: deploy_noshow_endpoint
+          depends_on: [{task_key: train_noshow}]
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/deploy_noshow_endpoint.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
+                         "--endpoint", "${var.noshow_endpoint}", "--app-service-principal", "${var.app_service_principal}"]
+
+    tablewise_refresh:
+      name: tablewise_refresh
+      description: Hourly refresh. Ingests new events from the landing volume, updates silver and gold, then the demand forecast and the review insights.
+      tags:
+        tablewise_job: refresh
+        project: tablewise
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 15 * * * ?"
+        timezone_id: Europe/Berlin
+        pause_status: UNPAUSED
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${resources.schemas.tablewise.name}
+      environments: *python_env
+      tasks:
+        - task_key: pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.tablewise_pipeline.id}
+        - task_key: demand_forecast
+          depends_on: [{task_key: pipeline}]
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/demand_forecast.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: review_insights
+          depends_on: [{task_key: pipeline}]
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.tablewise_warehouse.id}
+            file:
+              path: ../src/review_insights.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+
+    tablewise_train_noshow:
+      name: tablewise_train_noshow
+      description: Trains the no-show model on finished bookings, registers a new version in Unity Catalog (alias champion) and points the serving endpoint at it.
+      tags:
+        tablewise_job: train_noshow
+        project: tablewise
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 4 ? * MON"
+        timezone_id: Europe/Berlin
+        pause_status: UNPAUSED
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${resources.schemas.tablewise.name}
+      environments: *python_env
+      tasks:
+        - task_key: train_noshow
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/train_noshow_model.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: deploy_noshow_endpoint
+          depends_on: [{task_key: train_noshow}]
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/deploy_noshow_endpoint.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
+                         "--endpoint", "${var.noshow_endpoint}", "--app-service-principal", "${var.app_service_principal}"]
+
+    tablewise_knowledge_index:
+      name: tablewise_knowledge_index
+      description: Loads the knowledge chunks the Java service published to the landing volume into a Delta table and creates or syncs the vector search index.
+      tags:
+        tablewise_job: knowledge_index
+        project: tablewise
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${resources.schemas.tablewise.name}
+      environments: *python_env
+      tasks:
+        - task_key: build_index
+          environment_key: python
+          spark_python_task:
+            python_file: ../src/build_knowledge_index.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
+                         "--volume", "${resources.volumes.landing.name}",
+                         "--vector-search-endpoint", "${resources.vector_search_endpoints.tablewise_vs.name}",
+                         "--embedding-endpoint", "${var.embedding_endpoint}"]

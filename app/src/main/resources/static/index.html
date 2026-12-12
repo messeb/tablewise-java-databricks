@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablewise – reservations on Databricks</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Table<span>wise</span></div>
+  <nav id="tabs">
+    <button data-tab="book" class="active">Book</button>
+    <button data-tab="reservations">Reservations</button>
+    <button data-tab="concierge">Concierge</button>
+    <button data-tab="insights">Insights</button>
+    <button data-tab="reviews">Reviews</button>
+    <button data-tab="ops">Operations</button>
+  </nav>
+  <div id="mode-badge" class="badge">…</div>
+</header>
+
+<main>
+  <!-- BOOK -->
+  <section id="tab-book" class="tab active">
+    <div class="grid two">
+      <article class="card">
+        <h2>Book in plain language <small class="cap" data-cap="AI"></small></h2>
+        <p class="hint">The text goes to the LLM endpoint, which returns structured booking fields. Try: "Table for 4 at Luna next Friday at 8pm, window seat".</p>
+        <form id="nl-form">
+          <textarea name="text" rows="3" required>Table for 4 at Luna next Friday at 8pm, window seat please</textarea>
+          <div class="row">
+            <input name="guestName" placeholder="Your name" required value="Sam Taylor">
+            <input name="guestEmail" type="email" placeholder="E-mail (optional)" value="sam@example.com">
+          </div>
+          <div class="row">
+            <button type="submit">Book it</button>
+            <button type="button" class="secondary" id="nl-parse">Only parse</button>
+          </div>
+        </form>
+        <div id="nl-result" class="result"></div>
+      </article>
+      <article class="card">
+        <h2>Classic booking form <small class="cap" data-cap="RISK_SCORING"></small></h2>
+        <p class="hint">Each booking gets a no-show risk from the model serving endpoint. High risk means the guest must confirm.</p>
+        <form id="book-form">
+          <select name="restaurantId" class="restaurant-select" required></select>
+          <div class="row">
+            <input name="date" type="date" required>
+            <input name="time" type="time" value="19:30" required>
+            <input name="partySize" type="number" min="1" max="20" value="2" required>
+          </div>
+          <div class="row">
+            <input name="guestName" placeholder="Name" required value="Robin Example">
+            <input name="guestEmail" type="email" placeholder="E-mail" value="robin@example.com">
+          </div>
+          <select name="channel">
+            <option>WEB</option><option>PHONE</option><option>WALK_IN</option>
+          </select>
+          <input name="specialRequests" placeholder="Special requests">
+          <button type="submit">Book</button>
+        </form>
+        <div id="book-result" class="result"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- RESERVATIONS -->
+  <section id="tab-reservations" class="tab">
+    <article class="card">
+      <h2>Reservations</h2>
+      <div class="row filters">
+        <select id="res-restaurant" class="restaurant-select" data-all="true"></select>
+        <input id="res-date" type="date">
+        <select id="res-status"><option value="">all statuses</option><option>PENDING</option><option>CONFIRMED</option><option>SEATED</option><option>COMPLETED</option><option>CANCELLED</option><option>NO_SHOW</option></select>
+        <button id="res-load" class="secondary">Load</button>
+      </div>
+      <table class="data" id="res-table"></table>
+    </article>
+  </section>
+
+  <!-- CONCIERGE -->
+  <section id="tab-concierge" class="tab">
+    <article class="card">
+      <h2>Concierge <small class="cap" data-cap="KNOWLEDGE_SEARCH"></small> <small class="cap" data-cap="AI"></small></h2>
+      <p class="hint">Retrieval-augmented answers: Vector Search finds menu and policy sections, the LLM answers from them.</p>
+      <form id="ask-form" class="row">
+        <select name="restaurantId" class="restaurant-select" data-all="true"></select>
+        <input name="question" required value="Do you have vegan options and can I bring my dog?">
+        <button type="submit">Ask</button>
+      </form>
+      <div id="ask-result" class="result"></div>
+    </article>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="tab-insights" class="tab">
+    <div class="row filters">
+      <select id="ins-restaurant" class="restaurant-select" data-all="true"></select>
+      <select id="ins-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select>
+      <button id="ins-load" class="secondary">Refresh</button>
+      <small class="cap" data-cap="ANALYTICS"></small>
+    </div>
+    <div id="kpis" class="kpis"></div>
+    <div class="grid two">
+      <article class="card">
+        <h2>Covers per day</h2>
+        <div id="chart" class="chart"></div>
+      </article>
+      <article class="card">
+        <h2>Restaurants</h2>
+        <table class="data" id="leaderboard"></table>
+      </article>
+    </div>
+    <article class="card">
+      <h2>Forecast and staffing (next 14 days)</h2>
+      <p class="hint">Written by the forecast job; staff is planned for the upper end of the band.</p>
+      <table class="data" id="forecast"></table>
+    </article>
+    <article class="card">
+      <h2>Ask your data <small class="cap" data-cap="DATA_QUESTIONS"></small></h2>
+      <form id="data-form" class="row">
+        <input name="question" required value="Which restaurant had the most no-shows last month?">
+        <button type="submit">Ask</button>
+      </form>
+      <div class="chips">
+        <button class="chip">What is the busiest day of the week?</button>
+        <button class="chip">Revenue by restaurant in the last 7 days</button>
+        <button class="chip">Who are our most loyal guests?</button>
+        <button class="chip">Average rating per restaurant</button>
+      </div>
+      <div id="data-result" class="result"></div>
+    </article>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="tab-reviews" class="tab">
+    <div class="grid two">
+      <article class="card">
+        <h2>Leave a review <small class="cap" data-cap="AI"></small></h2>
+        <form id="review-form">
+          <select name="restaurantId" class="restaurant-select" required></select>
+          <div class="row">
+            <input name="guestName" placeholder="Name" value="Kim">
+            <select name="rating"><option>5</option><option>4</option><option selected>3</option><option>2</option><option>1</option></select>
+          </div>
+          <textarea name="text" rows="3" required>The oysters were fresh, but we waited an hour for the main course.</textarea>
+          <button type="submit">Submit</button>
+        </form>
+        <div id="review-result" class="result"></div>
+      </article>
+      <article class="card">
+        <h2>Latest reviews</h2>
+        <div id="review-list" class="list"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- OPERATIONS -->
+  <section id="tab-ops" class="tab">
+    <article class="card">
+      <h2>Platform status</h2>
+      <div id="platform"></div>
+      <table class="data" id="capabilities"></table>
+    </article>
+    <div class="grid two">
+      <article class="card">
+        <h2>Jobs <small class="cap" data-cap="JOBS"></small></h2>
+        <div id="jobs" class="list"></div>
+      </article>
+      <article class="card">
+        <h2>Landing zone <small class="cap" data-cap="FILES"></small></h2>
+        <p class="hint">Events and reference data go to the Unity Catalog volume as NDJSON. Auto Loader and the jobs read them from there.</p>
+        <div class="row">
+          <button data-publish="events">Flush events</button>
+          <button data-publish="restaurants" class="secondary">Publish restaurants</button>
+          <button data-publish="knowledge" class="secondary">Publish knowledge</button>
+        </div>
+        <div id="publish-result" class="result"></div>
+        <div id="landing" class="list mono"></div>
+      </article>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
