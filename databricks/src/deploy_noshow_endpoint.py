@@ -2,6 +2,10 @@
 
 Does not wait for the endpoint to become ready (that can take several minutes); the Java service
 falls back to its local model until the endpoint answers.
+
+With --best-effort true (the "free" target) a failure only prints a warning. Databricks Free Edition
+limits custom model serving; the registered model in Unity Catalog stays usable, and the Java service
+scores bookings with its local model.
 """
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.errors import NotFound
@@ -14,16 +18,28 @@ from databricks.sdk.service.serving import (
 from mlflow import MlflowClient
 
 import os
+import inspect
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # make common.py importable in job tasks
+# Serverless jobs exec() the file without __file__; the code object still knows its path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(inspect.currentframe().f_code.co_filename)))  # make common.py importable
 
 from common import parse_args
 
 
 def main() -> None:
-    args = parse_args("endpoint", "model-name", "app-service-principal", endpoint="tablewise-noshow", model_name="noshow_model",
-                      app_service_principal="")
+    args = parse_args("endpoint", "model-name", "app-service-principal", "best-effort", endpoint="tablewise-noshow",
+                      model_name="noshow_model", app_service_principal="", best_effort="false")
+    try:
+        deploy(args)
+    except Exception as e:  # noqa: BLE001 - any serving error is acceptable in best-effort mode
+        if str(args.best_effort).lower() != "true":
+            raise
+        print(f"WARNING: could not deploy serving endpoint {args.endpoint}: {e}")
+        print("The model is registered in Unity Catalog; the Java service uses its local no-show model.")
+
+
+def deploy(args) -> None:
     full_name = f"{args.catalog}.{args.schema}.{args.model_name}"
     version = MlflowClient(registry_uri="databricks-uc").get_model_version_by_alias(full_name, "champion").version
     served = [ServedEntityInput(entity_name=full_name, entity_version=str(version), workload_size="Small",

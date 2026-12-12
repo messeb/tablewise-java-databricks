@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `databricks/scripts/bundle.sh`: detects catalog, SQL warehouse and edition (Free Edition or paid) and runs `databricks bundle` with them.
+- `databricks/scripts/check-workspace.sh`: read-only preflight that shows what will be detected.
+- The platform status page shows the workspace edition and hints for settings that do not fit.
+
 ### Changed
+
+- The bundle no longer assumes catalog `main` or creates a warehouse; `catalog` and `warehouse_id` are required variables.
+
+### Fixed
+
+- Job scripts failed on serverless with `NameError: __file__`; they now locate `common.py` through the code object.
 
 - Dependencies updated: wrangler 4.173, TypeScript 7, Maven 3.10 build image, Python job floors (mlflow 3.18, scikit-learn 1.10, pandas 3.1, databricks-sdk 0.175).
 - Dependabot opens one grouped PR for all ecosystems.

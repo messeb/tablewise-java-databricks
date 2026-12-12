@@ -17,9 +17,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 import os
+import inspect
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # make common.py importable in job tasks
+# Serverless jobs exec() the file without __file__; the code object still knows its path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(inspect.currentframe().f_code.co_filename)))  # make common.py importable
 
 from common import NOSHOW_FEATURES, parse_args, spark_session
 
@@ -55,7 +57,7 @@ def build_features(bookings: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    args = parse_args("model-name", model_name="noshow_model")
+    args = parse_args("model-name", "experiment", model_name="noshow_model", experiment="")
     spark = spark_session()
     bookings = spark.sql(f"""
         SELECT guest_id, party_size, reservation_time, created_at, channel, status
@@ -77,6 +79,9 @@ def main() -> None:
     ])
     full_name = f"{args.catalog}.{args.schema}.{args.model_name}"
     mlflow.set_registry_uri("databricks-uc")
+    # Python file tasks have no default experiment (only notebooks do); create or reuse one in the bundle folder.
+    if args.experiment:
+        mlflow.set_experiment(args.experiment.removeprefix("/Workspace"))
     with mlflow.start_run(run_name="tablewise-noshow"):
         pipeline.fit(x_train, y_train)
         probabilities = pipeline.predict_proba(x_test)[:, 1]

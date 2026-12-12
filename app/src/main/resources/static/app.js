@@ -216,8 +216,9 @@ async function loadOps() {
   if (s) {
     const w = s.workspace;
     $('#platform').innerHTML = `<p class="hint">Mode <b>${esc(s.mode)}</b> · fallback on error: <b>${s.fallbackOnError}</b> · Databricks: <b>${esc(s.databricksReason)}</b>
-${w ? ` · workspace ${esc(w.host)} as ${esc(w.user ?? '?')} (${esc(w.authType ?? '')}) · warehouse ${esc(w.warehouseName ?? '-')} ${esc(w.warehouseState ?? '')}${w.error ? ' · ' + esc(w.error) : ''}` : ''}
- · target ${esc(s.targets.catalog)}.${esc(s.targets.schema)} · pending events: ${s.pendingOutboxEvents} · local no-show model: ${esc(s.localNoShowModel)}</p>`;
+${w ? ` · workspace ${esc(w.host)} as ${esc(w.user ?? '?')} (${esc(w.authType ?? '')})${w.edition ? ` · <b>${w.edition === 'FREE' ? 'Free Edition' : 'paid workspace'}</b>` : ''} · warehouse ${esc(w.warehouseName ?? '-')} ${esc(w.warehouseState ?? '')}${w.error ? ' · ' + esc(w.error) : ''}` : ''}
+ · target ${esc(s.targets.catalog)}.${esc(s.targets.schema)} · pending events: ${s.pendingOutboxEvents} · local no-show model: ${esc(s.localNoShowModel)}</p>
+${w && w.hints && w.hints.length ? `<ul class="hint">${w.hints.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}`;
     $('#capabilities').innerHTML = `<tr><th>Capability</th><th>Databricks feature</th><th>Configured</th><th>Reason</th><th class="num">Databricks calls</th><th class="num">Local calls</th><th class="num">Fallbacks</th><th>Last error</th></tr>` +
       s.capabilities.map((c) => `<tr><td>${esc(c.capability)}</td><td>${esc(c.databricksFeature)}</td><td><span class="cap ${esc(c.configured)}">${esc(c.configured)}</span></td>
         <td>${esc(c.reason)}</td><td class="num">${c.databricksCalls}</td><td class="num">${c.localCalls}</td><td class="num">${c.fallbacks}</td><td class="meta">${esc(c.lastError ?? '')}</td></tr>`).join('');

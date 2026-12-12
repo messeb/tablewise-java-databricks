@@ -28,7 +28,7 @@ This review goes through each Databricks feature and covers six points:
 | 9 | **AI Functions in SQL** | `ai_analyze_sentiment`, `ai_summarize` and `ai_classify` over all reviews in one batch. | `src/review_insights.sql` | In the refresh job | Per-review LLM call or keyword rules |
 | 10 | **Serverless compute** (jobs, pipeline, warehouse) | Lets everything above run without cluster management. | `databricks.yml` environments | — | n/a |
 | 11 | **Asset Bundles** | One `databricks bundle deploy` creates all of it per target (dev/prod). | `databricks/` | Deploy time | n/a |
-| 12 | **Workspace / SCIM / Warehouses APIs** | Status page: who the app runs as, and whether the warehouse is up. | `DatabricksPlatformInfo` | Status page | Shows "local" |
+| 12 | **Workspace / SCIM / Warehouses / Catalogs APIs** | Status page: who the app runs as, whether the warehouse is up, and whether this is Free Edition or a paid workspace. | `DatabricksPlatformInfo` | Status page | Shows "local" |
 
 ## How the pieces fit
 
@@ -94,7 +94,7 @@ The rest of this review goes through the features one by one.
 
 **Contribution:** the Insights tab reads `gold_daily_metrics`, `demand_forecast`, `review_insights` and `dim_restaurants`, so the dashboard reflects *all* history and not only what the app database holds.
 
-**Implementation:** `executeStatement` with `INLINE` / `JSON_ARRAY`, named parameters (no string concatenation of user input), polling with cancel on timeout, and conversion into a generic `TabularResult`. The warehouse is a serverless 2X-Small with a 5-minute auto-stop.
+**Implementation:** `executeStatement` with `INLINE` / `JSON_ARRAY`, named parameters (no string concatenation of user input), polling with cancel on timeout, and conversion into a generic `TabularResult`. The bundle uses an existing warehouse that `scripts/bundle.sh` detects (on Free Edition, the built-in Serverless Starter Warehouse).
 
 **Assessment:**
 
@@ -167,7 +167,8 @@ The Operations tab lists them, starts runs and shows the run state.
   - `dev` runs in development mode with prefixed names and paused schedules.
   - `prod` grants the app's service principal its run permissions.
   - Resource keys are unique across types; validation caught a collision here.
-- **Platform APIs:** `currentUser().me()` and `warehouses().get()` make the status page show *who* the app is and whether the warehouse is running.
+- **Platform APIs:** `currentUser().me()` and `warehouses().get()` make the status page show *who* the app is and whether the warehouse is running. `catalogs().list()` and `warehouses().list()` let `WorkspaceEdition` tell Free Edition from a paid workspace and point out a catalog that does not exist.
+- **Free Edition or paid:** the bundle hardcodes no catalog or warehouse. `scripts/bundle.sh` detects both (on Free Edition: catalog `workspace` and the built-in warehouse) and makes model serving best-effort on Free Edition.
 
 ---
 

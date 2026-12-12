@@ -12,9 +12,11 @@ import uuid
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import inspect
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # make common.py importable in job tasks
+# Serverless jobs exec() the file without __file__; the code object still knows its path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(inspect.currentframe().f_code.co_filename)))  # make common.py importable
 
 from common import parse_args
 

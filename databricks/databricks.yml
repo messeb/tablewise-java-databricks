@@ -1,10 +1,14 @@
 # Tablewise data product: everything that runs inside Databricks.
 # The Java service (../app) talks to these resources through the Databricks Java SDK.
 #
-#   databricks bundle validate
+#   ./scripts/check-workspace.sh                      # read-only: what will be detected
+#   ./scripts/configure.sh -t dev                     # once: detects catalog + warehouse into variable-overrides.json
 #   databricks bundle deploy -t dev
-#   databricks bundle run tablewise_setup -t dev      # seed history, pipeline, forecast, model, endpoint
+#   ./scripts/bundle.sh run -t dev tablewise_setup    # seed history, pipeline, forecast, model, endpoint
 #   ./scripts/print-app-env.sh dev                    # env vars for the Java service
+#
+# catalog and warehouse_id have no defaults: scripts/bundle.sh detects them (Free Edition or paid),
+# or pass them yourself: databricks bundle deploy -t dev --var catalog=x --var warehouse_id=y
 bundle:
   name: tablewise
 
@@ -13,8 +17,7 @@ include:
 
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the tablewise schema
-    default: main
+    description: Unity Catalog catalog that holds the tablewise schema (detected by scripts/bundle.sh)
   schema:
     description: Schema for all tables, the landing volume and the model
     default: tablewise
@@ -30,6 +33,11 @@ variables:
   app_service_principal:
     description: Application ID of the service principal the Java service uses (prod target)
     default: ""
+  warehouse_id:
+    description: SQL warehouse for the SQL tasks and the Java service (detected by scripts/bundle.sh)
+  serving_best_effort:
+    description: "true = a failing model serving deployment only logs a warning (the Java service then scores with its local model)"
+    default: "false"
   serverless_environment_version:
     description: Serverless environment version for the Python tasks
     default: "3"

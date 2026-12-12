@@ -19,7 +19,9 @@ public interface PlatformDiagnostics {
             long pendingOutboxEvents,
             String localNoShowModel) {}
 
-    record WorkspaceInfo(String host, String user, String authType, String warehouseName, String warehouseState, String error) {}
+    /** {@code edition} is FREE or PAID (Databricks Free Edition vs. paid workspace); {@code hints} list settings that do not fit. */
+    record WorkspaceInfo(String host, String user, String authType, String warehouseName, String warehouseState, String edition,
+            List<String> hints, String error) {}
 
     record DatabricksTargets(String catalog, String schema, String volume, String warehouseId, String llmEndpoint,
             String noshowEndpoint, String vectorIndex, String genieSpaceId) {}

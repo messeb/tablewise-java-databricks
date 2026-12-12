@@ -45,7 +45,7 @@ resources:
         - task_key: review_insights
           depends_on: [{task_key: pipeline}]
           sql_task:
-            warehouse_id: ${resources.sql_warehouses.tablewise_warehouse.id}
+            warehouse_id: ${var.warehouse_id}
             file:
               path: ../src/review_insights.sql
             parameters:
@@ -56,14 +56,16 @@ resources:
           environment_key: python
           spark_python_task:
             python_file: ../src/train_noshow_model.py
-            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}"]
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
+                         "--experiment", "${workspace.root_path}/noshow_experiment"]
         - task_key: deploy_noshow_endpoint
           depends_on: [{task_key: train_noshow}]
           environment_key: python
           spark_python_task:
             python_file: ../src/deploy_noshow_endpoint.py
             parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
-                         "--endpoint", "${var.noshow_endpoint}", "--app-service-principal", "${var.app_service_principal}"]
+                         "--endpoint", "${var.noshow_endpoint}", "--app-service-principal", "${var.app_service_principal}",
+                         "--best-effort", "${var.serving_best_effort}"]
 
     tablewise_refresh:
       name: tablewise_refresh
@@ -95,7 +97,7 @@ resources:
         - task_key: review_insights
           depends_on: [{task_key: pipeline}]
           sql_task:
-            warehouse_id: ${resources.sql_warehouses.tablewise_warehouse.id}
+            warehouse_id: ${var.warehouse_id}
             file:
               path: ../src/review_insights.sql
             parameters:
@@ -124,14 +126,16 @@ resources:
           environment_key: python
           spark_python_task:
             python_file: ../src/train_noshow_model.py
-            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}"]
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
+                         "--experiment", "${workspace.root_path}/noshow_experiment"]
         - task_key: deploy_noshow_endpoint
           depends_on: [{task_key: train_noshow}]
           environment_key: python
           spark_python_task:
             python_file: ../src/deploy_noshow_endpoint.py
             parameters: ["--catalog", "{{job.parameters.catalog}}", "--schema", "{{job.parameters.schema}}",
-                         "--endpoint", "${var.noshow_endpoint}", "--app-service-principal", "${var.app_service_principal}"]
+                         "--endpoint", "${var.noshow_endpoint}", "--app-service-principal", "${var.app_service_principal}",
+                         "--best-effort", "${var.serving_best_effort}"]
 
     tablewise_knowledge_index:
       name: tablewise_knowledge_index

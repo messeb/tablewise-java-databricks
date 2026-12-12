@@ -50,11 +50,25 @@ pip install pandas numpy scikit-learn pytest && pytest databricks/tests   # job 
 
 ```bash
 cd databricks
-databricks bundle validate
+./scripts/configure.sh -t dev                   # once: detects catalog + warehouse, stores them for the CLI
 databricks bundle deploy -t dev
 databricks bundle run -t dev tablewise_setup    # seed → pipeline → forecast, insights, model → endpoint
 ./scripts/print-app-env.sh dev > ../.env.databricks
 ```
+
+### Free Edition or paid workspace
+
+The bundle hardcodes neither a catalog nor a warehouse. `scripts/configure.sh` detects both and writes them to `.databricks/bundle/<target>/variable-overrides.json`, which the plain `databricks bundle` commands read. `scripts/bundle.sh <args>` detects and runs in one step.
+
+| | Detected as |
+|---|---|
+| Catalog | the workspace default namespace (`workspace` on Free Edition), else `main`, else the first non-system catalog |
+| SQL warehouse | the *Serverless Starter Warehouse*, else the first serverless one, else the first one |
+| Edition | Free Edition if the catalog is `workspace`, there is no `main` and the only warehouse is the starter warehouse. Model serving is then best-effort: if the endpoint cannot be created, the job only warns and the app scores locally |
+
+To override, set the values yourself, for example `BUNDLE_VAR_catalog=my_catalog ./scripts/bundle.sh deploy -t dev`, or call `databricks bundle deploy --var catalog=… --var warehouse_id=…`. Free Edition allows one vector search endpoint, which `tablewise-vs` uses.
+
+The app makes the same check. With Databricks configured, **Operations → Platform status** shows *Free Edition* or *paid workspace* and lists settings that do not fit, for example a catalog that does not exist.
 
 Then start the app against it:
 
@@ -70,7 +84,7 @@ In the app, open **Operations → Publish knowledge**, then run the `tablewise_k
 
 **Service principal (prod):** `databricks bundle deploy -t prod --var app_service_principal=<application-id>` grants run and query permissions. The principal also needs `USE CATALOG`/`USE SCHEMA`, `SELECT` on the tables, `READ VOLUME`/`WRITE VOLUME` on `landing`, and `CAN USE` on the warehouse.
 
-> 💸 The vector search endpoint is billed while it exists. Run `databricks bundle destroy -t dev` when you are done.
+> 💸 On paid workspaces the vector search endpoint is billed while it exists. Run `databricks bundle destroy -t <target>` when you are done.
 
 ## Run on Cloudflare
 

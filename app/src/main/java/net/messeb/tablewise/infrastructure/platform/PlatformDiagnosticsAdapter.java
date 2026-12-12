@@ -13,7 +13,7 @@ import net.messeb.tablewise.infrastructure.fallback.CapabilityRegistry;
 import net.messeb.tablewise.infrastructure.local.LocalRiskModel;
 import org.springframework.stereotype.Component;
 
-/** Which capability runs where, plus workspace identity and warehouse state (cached for a minute). */
+/** Which capability runs where, plus workspace identity, warehouse state and edition (cached for a minute). */
 @Component
 class PlatformDiagnosticsAdapter implements PlatformDiagnostics {
 
@@ -71,7 +71,8 @@ class PlatformDiagnosticsAdapter implements PlatformDiagnostics {
         if (!connection.available()) return null;
         Instant now = clock.instant();
         if (cachedWorkspace == null || cachedAt.plus(WORKSPACE_CACHE).isBefore(now)) {
-            cachedWorkspace = new DatabricksPlatformInfo(connection.client().orElseThrow(), properties.databricks().warehouseId()).describe();
+            cachedWorkspace = new DatabricksPlatformInfo(connection.client().orElseThrow(), properties.databricks().warehouseId(),
+                    properties.databricks().catalog()).describe();
             cachedAt = now;
         }
         return cachedWorkspace;
