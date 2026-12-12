@@ -1,6 +1,6 @@
 # Tablewise service image. Built by wrangler for Cloudflare Containers (linux/amd64) or run locally:
 #   docker build -t tablewise . && docker run -p 8080:8080 tablewise
-FROM maven:3.10-eclipse-temurin-25 AS build
+FROM maven:3-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY app/pom.xml .
 RUN mvn -q -B dependency:go-offline
