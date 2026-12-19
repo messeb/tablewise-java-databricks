@@ -35,7 +35,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <databricks-sdk.version>0.191.0</databricks-sdk.version>
+        <databricks-sdk.version>0.194.0</databricks-sdk.version>
     </properties>
 
     <dependencies>
