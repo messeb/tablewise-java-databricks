@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -35,7 +35,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <databricks-sdk.version>0.194.0</databricks-sdk.version>
+        <databricks-sdk.version>0.198.0</databricks-sdk.version>
     </properties>
 
     <dependencies>
